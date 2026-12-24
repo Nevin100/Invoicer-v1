@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Profile already exists" }, { status: 400 });
     }
 
-    const profile = await Profile.create({ user: userId, ...body });
+    const profile = await Profile.create({ ...body, user: userId });
     logger.info("User profile created successfully");
     return NextResponse.json({ message: "Profile created", profile });
   } catch (error) {
@@ -66,8 +66,8 @@ export async function PATCH(req: Request) {
     const body = await req.json();
     const { pageNumber, data } = body;
 
-    if (!pageNumber || !data) {
-      return NextResponse.json({ error: "pageNumber and data required" }, { status: 400 });
+    if (![1, 2, 3, 4, 5].includes(pageNumber) || !data || typeof data !== "object") {
+      return NextResponse.json({ error: "Valid pageNumber and data required" }, { status: 400 });
     }
 
     const profile = await Profile.findOneAndUpdate(

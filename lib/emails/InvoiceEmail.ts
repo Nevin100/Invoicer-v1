@@ -1,3 +1,5 @@
+import { escapeHtml } from "@/lib/helpers/escapeHtml";
+
 interface PaymentDetails {
   preferredMethod?: string;
   upiId?: string | null;
@@ -21,12 +23,15 @@ interface InvoiceEmailProps {
 }
 
 export function invoiceEmailHTML(props: InvoiceEmailProps): string {
-  const {
-    invoiceNumber, clientName, totalAmount, dueDate,
-    fromBusiness, items,
-    accentColor = "#0f0f0f",
-    paymentDetails,
-  } = props;
+  const { totalAmount, items, paymentDetails } = props;
+  // Everything typed by a user is escaped before it reaches the HTML.
+  const invoiceNumber = escapeHtml(props.invoiceNumber);
+  const clientName = escapeHtml(props.clientName);
+  const dueDate = escapeHtml(props.dueDate);
+  const fromBusiness = escapeHtml(props.fromBusiness);
+  const accentColor = /^#[0-9a-f]{6}$/i.test(props.accentColor ?? "")
+    ? props.accentColor!
+    : "#0f0f0f";
 
   const accentAlpha = accentColor + "18";
 
@@ -36,7 +41,7 @@ export function invoiceEmailHTML(props: InvoiceEmailProps): string {
     const amount = item.amount  ?? qty * rate;
     return `
     <tr>
-      <td style="padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:13px;color:#1a1a1a">${item.name || "Item"}</td>
+      <td style="padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:13px;color:#1a1a1a">${escapeHtml(item.name || "Item")}</td>
       <td style="padding:12px 8px;border-bottom:1px solid #f0f0f0;text-align:center;font-size:13px;color:#666">${qty}</td>
       <td style="padding:12px 8px;border-bottom:1px solid #f0f0f0;text-align:right;font-size:13px;color:#666">₹${rate.toLocaleString("en-IN")}</td>
       <td style="padding:12px 8px;border-bottom:1px solid #f0f0f0;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">₹${amount.toLocaleString("en-IN")}</td>
@@ -51,10 +56,10 @@ export function invoiceEmailHTML(props: InvoiceEmailProps): string {
     <td style="padding:20px;vertical-align:top" width="50%">
       <div style="font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">Pay via UPI</div>
       ${pd?.upiQrUrl ? `
-        <img src="${pd.upiQrUrl}" width="120" height="120" alt="UPI QR"
+        <img src="${escapeHtml(pd.upiQrUrl)}" width="120" height="120" alt="UPI QR"
           style="border:1px solid #e5e7eb;border-radius:10px;padding:8px;background:#fafafa;display:block;margin-bottom:10px"/>
       ` : ""}
-      <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:2px">${pd?.upiId}</div>
+      <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:2px">${escapeHtml(pd?.upiId)}</div>
       <div style="font-size:11px;color:#aaa">Scan QR or pay to UPI ID</div>
     </td>
   ` : "";
@@ -68,7 +73,7 @@ export function invoiceEmailHTML(props: InvoiceEmailProps): string {
   ].filter(r => r.value).map(r => `
     <tr>
       <td style="padding:4px 0;font-size:11px;color:#aaa;width:110px;vertical-align:top">${r.label}</td>
-      <td style="padding:4px 0;font-size:12px;font-weight:700;color:#1a1a1a">${r.value}</td>
+      <td style="padding:4px 0;font-size:12px;font-weight:700;color:#1a1a1a">${escapeHtml(r.value)}</td>
     </tr>
   `).join("") : "";
 

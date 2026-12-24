@@ -292,28 +292,8 @@ const CreateInvoiceForm = () => {
     }
   };
 
-  const onSubmit: SubmitHandler<InvoiceInput> = async (values) => {
-    try {
-      await axios.post(
-        "/api/send/invoices",
-        { ...values, status: "Sent" },
-        { withCredentials: true },
-      );
-      Swal.fire("Success", "Invoice sent successfully", "success");
-      router.push("/invoices");
-    } catch (error: any) {
-      if (error?.response?.status === 402) {
-        setCreditRemaining(error.response.data?.remaining ?? 0);
-        setShowCreditOverlay(true);
-        return;
-      }
-      if (error?.response?.data?.error === "payment_details_missing") {
-        setHasPaymentDetails(false);
-        return;
-      }
-      Swal.fire("Error", "Failed to send invoice", "error");
-    }
-  };
+  // Sending happens from the edit page, so this saves the draft and goes there.
+  const onSubmit: SubmitHandler<InvoiceInput> = () => handleNext();
 
   // Loading
   if (!paymentChecked)

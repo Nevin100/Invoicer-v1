@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from "recharts";
 import { Loader2, PieChart as PieIcon, ArrowUpRight } from "lucide-react";
+import { formatMoney } from "@/lib/helpers/formatMoney";
 
 interface Expense {
   _id: string;
@@ -96,17 +97,17 @@ const ExpensesChart = () => {
         </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+      <div className="flex flex-col xl:flex-row items-center justify-between gap-4">
         {/* Chart Side */}
-        <div className="relative w-40 h-40">
+        <div className="relative w-36 h-36 shrink-0">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={data}
                 cx="50%"
                 cy="50%"
-                innerRadius={55}
-                outerRadius={80}
+                innerRadius={50}
+                outerRadius={70}
                 paddingAngle={5}
                 dataKey="value"
                 stroke="none"
@@ -123,21 +124,21 @@ const ExpensesChart = () => {
           {/* Center Label */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <p className="text-[9px] font-black text-slate-400 uppercase tracking-tighter leading-none">Total</p>
-            <p className="text-sm font-black text-slate-900 leading-tight mt-1 italic">₹{stats.totalAmount}</p>
+            <p className="text-sm font-black text-slate-900 leading-tight mt-1 italic">{formatMoney(stats.totalAmount)}</p>
           </div>
         </div>
 
         {/* Legend Side */}
         <div className="flex-1 space-y-2 w-full">
           {data.slice(0, 4).map((item, index) => (
-            <div key={index} className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition-all group">
+            <div key={index} className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition-all group">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full" style={{ background: item.fill }} />
                 <p className="text-[11px] font-black text-slate-500 uppercase tracking-tight group-hover:text-slate-900 transition-colors">
                   {item.name}
                 </p>
               </div>
-              <p className="text-xs font-black text-slate-900 italic tracking-tighter">₹{item.value}</p>
+              <p className="text-xs font-black text-slate-900 italic tracking-tighter">{formatMoney(item.value)}</p>
             </div>
           ))}
         </div>

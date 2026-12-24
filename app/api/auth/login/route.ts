@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import User from "@/lib/models/User.model";
 import { loginSchema } from "@/utils/validations";
 import connectDB from "@/lib/database/db_connection";
+import { getClientIp, withRateLimit } from "@/lib/Redis/withRateLimit";
 import logger from "@/lib/logger";
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -11,6 +12,9 @@ const JWT_SECRET = process.env.JWT_SECRET as string;
 export async function POST(req: Request) {
   logger.info("Received login request");
   try {
+    const rl = await withRateLimit(req, `login:${getClientIp(req)}`, "auth");
+    if (rl) return rl;
+
     await connectDB();
     const body = await req.json();
 
@@ -20,13 +24,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: parsedData.error.errors }, { status: 400 });
     }
 
-    const user = await User.findOne({ email: body.email });
-    if (!user) {
-      logger.warn("User not found for login request", { email: body.email });
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
+    const { email, password } = parsedData.data;
+    const user = await User.findOne({ email });
 
-    const isMatch = await bcrypt.compare(body.password, user.password);
+    // Same answer for unknown email, wrong password and Google-only accounts,
+    // so the endpoint does not reveal who has an account.
+    const isMatch = user?.password
+      ? await bcrypt.compare(password, user.password)
+      : false;
     if (!isMatch) {
       logger.warn("Invalid login credentials");
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });

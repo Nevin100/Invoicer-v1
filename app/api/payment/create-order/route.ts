@@ -3,22 +3,10 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/helpers/getUserId";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
+import { getCouponDiscount } from "@/lib/payments/coupons";
 import logger from "@/lib/logger";
 
-function parseCoupons(): Record<string, number> {
-  const raw = process.env.INVOICER_COUPONS || "";
-  const result: Record<string, number> = {};
-  raw.split(",").forEach((entry) => {
-    const [code, discount] = entry.trim().split(":");
-    if (code && discount) result[code.toUpperCase()] = parseInt(discount);
-  });
-  return result;
-}
-
-console.log("Create order module loaded")
-
 export async function POST(req: NextRequest) {
-  console.log("Create order request received");
   try {
     const RazorpaySDK = (await import("razorpay")).default;
     const razorpay = new RazorpaySDK({
@@ -41,8 +29,7 @@ export async function POST(req: NextRequest) {
     let finalPrice = BASE_PRICE;
 
     if (couponCode) {
-      const coupons = parseCoupons();
-      const discount = coupons[couponCode.toUpperCase().trim()];
+      const discount = getCouponDiscount(couponCode);
       if (discount !== undefined) {
         finalPrice = Math.round(BASE_PRICE - (BASE_PRICE * discount) / 100);
       }
@@ -80,10 +67,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     logger.error("Error in create-order route", { error });
     return NextResponse.json(
-      {
-        message: "Internal Server Error",
-        error: error instanceof Error ? error.message : String(error),
-      },
+      { error: "Could not initiate payment. Try again." },
       { status: 500 },
     );
   }

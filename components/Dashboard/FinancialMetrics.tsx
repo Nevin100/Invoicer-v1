@@ -49,7 +49,7 @@ const FinancialMetrics = () => {
   // Loading State
   if (loading) {
     return (
-      <div className="w-full bg-white h-full flex flex-col items-center justify-center gap-3">
+      <div className="w-full bg-white h-full rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col items-center justify-center gap-3">
         <div className="w-8 h-8 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin" />
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">
           Fetching Metrics...
@@ -61,7 +61,7 @@ const FinancialMetrics = () => {
   // Empty State
   if (empty || !stats) {
     return (
-      <div className="w-full bg-white h-full flex flex-col items-center justify-center gap-4 px-8 text-center">
+      <div className="w-full bg-white h-full rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col items-center justify-center gap-4 px-8 text-center">
         <div className="p-5 bg-slate-50 rounded-3xl">
           <PackageOpen size={32} className="text-slate-300" />
         </div>
@@ -84,7 +84,7 @@ const FinancialMetrics = () => {
   }
 
   return (
-    <div className="w-full bg-white h-full flex flex-col">
+    <div className="w-full bg-white h-full rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
       {/* Section Header */}
       <div className="p-8 pb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ const FinancialMetrics = () => {
         </div>
       </div>
 
-      <div className="px-8 py-6 bg-slate-50/50 mt-auto rounded-b-[2.5rem]">
+      <div className="px-8 py-6 bg-slate-50/50 mt-auto">
         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">
           Data automatically syncs every 24 hours
         </p>

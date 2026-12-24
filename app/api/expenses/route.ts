@@ -5,7 +5,7 @@ import connectDB from "@/lib/database/db_connection";
 import Expense from "@/lib/models/Expenses.model";
 import { expenseSchema } from "@/utils/validations";
 import { getUserId } from "@/lib/helpers/getUserId";
-import { deductCredits } from "@/lib/helpers/credits";
+import { deductCredits, refundCredits } from "@/lib/helpers/credits";
 import { cache } from "@/lib/Redis/cache";
 import { CacheKeys } from "@/lib/Redis/cacheKeys";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
@@ -25,6 +25,17 @@ export async function POST(req: NextRequest) {
     const rl = await withRateLimit(req, userId, "general");
     if (rl) return rl;
 
+    // Validate first, so a rejected expense never costs credits.
+    const body = await req.json();
+    const parsed = expenseSchema.safeParse(body);
+    if (!parsed.success) {
+      logger.warn("Validation failed for new expense");
+      return NextResponse.json(
+        { error: parsed.error.errors[0]?.message ?? "Invalid expense" },
+        { status: 400 },
+      );
+    }
+
     const { success, remaining } = await deductCredits(userId, "EXPENSE");
     if (!success) {
       logger.warn("Insufficient credits to log an expense");
@@ -34,15 +45,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const parsed = expenseSchema.safeParse(body);
-    if (!parsed.success) {
-      logger.warn("Validation failed for new expense");
-      return NextResponse.json({ error: parsed.error.errors }, { status: 400 });
-    }
-
     const newExpense = new Expense({ ...parsed.data, user: userId });
-    const savedExpense = await newExpense.save();
+    const savedExpense = await newExpense.save().catch(async (error: unknown) => {
+      await refundCredits(userId, "EXPENSE");
+      throw error;
+    });
 
     await Promise.all([
       cache.del(CacheKeys.expenses(userId)),

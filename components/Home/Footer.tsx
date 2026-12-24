@@ -38,11 +38,16 @@ export default function Footer() {
           <div className="lg:col-span-3 bg-white rounded-[3rem] p-10 border border-slate-100 flex flex-col justify-between shadow-sm">
             <p className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.4em] mb-8">Navigation</p>
             <nav className="space-y-6">
-              {['Features', 'Pricing'].map((item) => (
-                <a key={item} href={`#${item.toLowerCase()}`} className="group flex items-center justify-between text-xl font-bold text-slate-900">
-                  {item}
+              {[
+                { label: "Features", href: "/#features" },
+                { label: "Pricing", href: "/#pricing" },
+                { label: "Contact", href: "/contact" },
+                { label: "Privacy", href: "/privacy" },
+              ].map(({ label, href }) => (
+                <Link key={label} href={href} className="group flex items-center justify-between text-xl font-bold text-slate-900">
+                  {label}
                   <FiArrowUpRight className="text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all" />
-                </a>
+                </Link>
               ))}
             </nav>
             <div className="mt-12 pt-6 border-t border-slate-50 flex items-center gap-2 text-slate-400 font-bold text-xs uppercase tracking-widest">

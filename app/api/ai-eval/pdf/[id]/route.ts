@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/database/db_connection';
 import { getUserId } from '@/lib/helpers/getUserId';
 import EvalReport from '@/lib/models/EvalReport.model';
+import { escapeHtml as esc } from '@/lib/helpers/escapeHtml';
 
 export async function GET(
   req: NextRequest,
@@ -178,12 +179,12 @@ export async function GET(
   <!-- Score -->
   ${report.report?.score != null ? `
   <div class="score-block">
-    <div class="score-num">${report.report.score}</div>
+    <div class="score-num">${esc(report.report.score)}</div>
     <div>
       <div class="score-label">Business Health Score</div>
-      <div class="summary" style="margin-top:8px">${report.report.summary ?? ''}</div>
+      <div class="summary" style="margin-top:8px">${esc(report.report.summary ?? '')}</div>
     </div>
-  </div>` : `<div class="market-box"><p>${report.report?.summary ?? ''}</p></div>`}
+  </div>` : `<div class="market-box"><p>${esc(report.report?.summary ?? '')}</p></div>`}
 
   <!-- Snapshot -->
   <div class="section">
@@ -200,11 +201,11 @@ export async function GET(
   ${report.report?.marketContext ? `
   <div class="section">
     <div class="section-title">Market Context</div>
-    <div class="market-box"><p>${report.report.marketContext}</p></div>
-    ${report.report?.pricingInsight ? `<div class="pricing-box">💡 Pricing: ${report.report.pricingInsight}</div>` : ''}
+    <div class="market-box"><p>${esc(report.report.marketContext)}</p></div>
+    ${report.report?.pricingInsight ? `<div class="pricing-box">💡 Pricing: ${esc(report.report.pricingInsight)}</div>` : ''}
     ${(report.report?.marketOpportunities ?? []).length > 0 ? `
     <ul style="margin-top:12px">
-      ${report.report.marketOpportunities.map((o: string) => `<li>${o}</li>`).join('')}
+      ${report.report.marketOpportunities.map((o: string) => `<li>${esc(o)}</li>`).join('')}
     </ul>` : ''}
   </div>` : ''}
 
@@ -212,21 +213,21 @@ export async function GET(
   ${(report.report?.insights ?? []).length > 0 ? `
   <div class="section">
     <div class="section-title">Insights</div>
-    <ul>${report.report.insights.map((i: string) => `<li>${i}</li>`).join('')}</ul>
+    <ul>${report.report.insights.map((i: string) => `<li>${esc(i)}</li>`).join('')}</ul>
   </div>` : ''}
 
   <!-- Red Flags -->
   ${(report.report?.redFlags ?? []).length > 0 ? `
   <div class="section">
     <div class="section-title">Red Flags</div>
-    <ul>${report.report.redFlags.map((f: string) => `<li>${f}</li>`).join('')}</ul>
+    <ul>${report.report.redFlags.map((f: string) => `<li>${esc(f)}</li>`).join('')}</ul>
   </div>` : ''}
 
   <!-- Action Items -->
   ${(report.report?.actionItems ?? []).length > 0 ? `
   <div class="section">
     <div class="section-title">Action Items</div>
-    <ul>${report.report.actionItems.map((a: string) => `<li>${a}</li>`).join('')}</ul>
+    <ul>${report.report.actionItems.map((a: string) => `<li>${esc(a)}</li>`).join('')}</ul>
   </div>` : ''}
 
   <!-- Client Recommendations -->
@@ -236,14 +237,14 @@ export async function GET(
     ${report.clientRecommendations.map((c: any) => `
     <div class="client-row">
       <div>
-        <div class="client-name">${c.clientName}</div>
-        <div class="client-meta">${c.reasoning}</div>
-        ${c.recommendedDealSize ? `<div class="client-meta">💰 Recommended deal size: ${c.recommendedDealSize}</div>` : ''}
-        ${c.growthStrategy ? `<div class="client-strategy">→ ${c.growthStrategy}</div>` : ''}
+        <div class="client-name">${esc(c.clientName)}</div>
+        <div class="client-meta">${esc(c.reasoning)}</div>
+        ${c.recommendedDealSize ? `<div class="client-meta">💰 Recommended deal size: ${esc(c.recommendedDealSize)}</div>` : ''}
+        ${c.growthStrategy ? `<div class="client-strategy">→ ${esc(c.growthStrategy)}</div>` : ''}
       </div>
       <div style="text-align:right;flex-shrink:0">
-        <div style="font-weight:900;font-size:18px">${c.dealScore}<span style="font-size:11px;color:#94a3b8">/10</span></div>
-        <span class="badge badge-${c.tier}">${c.tier}</span>
+        <div style="font-weight:900;font-size:18px">${esc(c.dealScore)}<span style="font-size:11px;color:#94a3b8">/10</span></div>
+        <span class="badge badge-${esc(c.tier)}">${esc(c.tier)}</span>
       </div>
     </div>`).join('')}
   </div>` : ''}
@@ -255,10 +256,10 @@ export async function GET(
     ${report.expenseRecommendations.map((e: any) => `
     <div class="client-row">
       <div>
-        <div class="client-name" style="text-transform:uppercase;font-size:12px">${e.category}</div>
-        <div class="client-meta">${e.suggestion}</div>
+        <div class="client-name" style="text-transform:uppercase;font-size:12px">${esc(e.category)}</div>
+        <div class="client-meta">${esc(e.suggestion)}</div>
       </div>
-      <span class="badge badge-${e.action}">${e.action}</span>
+      <span class="badge badge-${esc(e.action)}">${esc(e.action)}</span>
     </div>`).join('')}
   </div>` : ''}
 
@@ -266,7 +267,7 @@ export async function GET(
   ${report.report?.predictedRevenue ? `
   <div class="section">
     <div class="section-title">3-Month Revenue Forecast</div>
-    <div class="pricing-box">${report.report.predictedRevenue}</div>
+    <div class="pricing-box">${esc(report.report.predictedRevenue)}</div>
   </div>` : ''}
 
   <div class="footer">

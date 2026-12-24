@@ -11,8 +11,6 @@ import { withRateLimit } from "@/lib/Redis/withRateLimit";
 import { Resend } from "resend";
 import logger from "@/lib/logger";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
-
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -41,8 +39,10 @@ export async function POST(
       return NextResponse.json({ error: "Client has no email address" }, { status: 400 });
 
     const body = await req.json().catch(() => ({}));
-    const businessName  = body.businessName  || "Your Business";
-    const businessEmail = body.businessEmail || process.env.RESEND_FROM_EMAIL || "";
+    // Goes into the From header: drop characters that could change the address.
+    const businessName =
+      String(body.businessName || "").replace(/[<>"@,;:\\\r\n]/g, "").trim().slice(0, 80) ||
+      "Your Business";
 
     // ✅ No Razorpay — user ke payment details se UPI QR banao
     const pd = invoice.paymentDetails;
@@ -82,7 +82,7 @@ export async function POST(
       } : null,
     });
 
-    const { error: resendError } = await resend.emails.send({
+    const { error: resendError } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from:    `${businessName} <invoices@nevinbali.me>`,
       to:      invoice.client.email,
       subject: `Invoice #${invoice.invoiceNumber} — ₹${invoice.totalAmount.toLocaleString("en-IN")} due ${new Date(invoice.dueDate).toLocaleDateString("en-IN")}`,

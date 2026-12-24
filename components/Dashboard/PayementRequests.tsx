@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { UserCheck, Calendar, ArrowRight, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 
 interface Client {
   _id: string;
@@ -32,10 +33,10 @@ const PaymentRequests = () => {
         }
 
         const data: Client[] = await res.json();
-        // Fixed: Strictly slicing only last 3 clients
+        // Latest 4, to sit level with the cards beside it
         const latestClients = data
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-          .slice(0, 3);
+          .slice(0, 4);
 
         setClients(latestClients);
       } catch (error) {
@@ -71,9 +72,13 @@ const PaymentRequests = () => {
             <h3 className="text-xl font-black text-slate-900 tracking-tight mt-1">Directory</h3>
           </div>
         </div>
-        <button className="p-2 bg-slate-50 hover:bg-indigo-600 hover:text-white rounded-full transition-all group">
+        <Link
+          href="/clients"
+          aria-label="View all clients"
+          className="p-2 bg-slate-50 hover:bg-indigo-600 hover:text-white rounded-full transition-all"
+        >
           <ArrowRight size={16} />
-        </button>
+        </Link>
       </div>
 
       {/* Feed List */}

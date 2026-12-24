@@ -9,6 +9,14 @@ export const sensitiveRatelimit = new Ratelimit({
   prefix: "invoicer:sensitive",
 });
 
+// Login, signup and contact: slow enough to stop password guessing and spam
+export const authRatelimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(10, "5 m"),
+  analytics: true,
+  prefix: "invoicer:auth",
+});
+
 // general rate Liimit for all endpoints
 export const generalRatelimit = new Ratelimit({
   redis,

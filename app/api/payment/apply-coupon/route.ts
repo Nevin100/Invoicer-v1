@@ -1,17 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserId } from "@/lib/helpers/getUserId";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
+import { getCouponDiscount } from "@/lib/payments/coupons";
 import logger from "@/lib/logger";
- 
-function parseCoupons(): Record<string, number> {
-  const raw = process.env.INVOICER_COUPONS || "";
-  const result: Record<string, number> = {};
-  raw.split(",").forEach((entry) => {
-    const [code, discount] = entry.trim().split(":");
-    if (code && discount) result[code.toUpperCase()] = parseInt(discount);
-  });
-  return result;
-}
  
 export async function POST(req: NextRequest) {
   const userId = await getUserId();
@@ -26,8 +17,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid coupon code" }, { status: 400 });
   }
  
-  const coupons = parseCoupons();
-  const discount = coupons[code.toUpperCase().trim()];
+  const discount = getCouponDiscount(code);
  
   if (discount === undefined) {
     logger.warn("Invalid coupon attempt", { userId, code });

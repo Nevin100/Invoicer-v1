@@ -113,7 +113,7 @@ export default function CreditOverlay({ action = "perform this action", remainin
 
             {/* CTA buttons */}
             <button
-              onClick={() => { onClose(); router.push("/pricing"); }}
+              onClick={() => { onClose(); router.push("/upgrade/pro"); }}
               className="w-full h-14 bg-slate-900 hover:bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all duration-300 shadow-xl shadow-slate-200 flex items-center justify-center gap-2 active:scale-[0.98]"
             >
               Upgrade to Pro <ArrowRight size={16} />

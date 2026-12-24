@@ -1,13 +1,15 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
+import { isValidObjectId } from "mongoose";
 import connectDB from "@/lib/database/db_connection";
 import Invoice from "@/lib/models/Invoice.model";
+import { Client } from "@/lib/models/Clients.model";
 import Profile from "@/lib/models/Profile.model";
 import { invoiceSchema } from "@/utils/validations";
 import { ZodError } from "zod";
 import { getUserId } from "@/lib/helpers/getUserId";
-import { deductCredits } from "@/lib/helpers/credits";
+import { deductCredits, refundCredits } from "@/lib/helpers/credits";
 import { cache } from "@/lib/Redis/cache";
 import { CacheKeys } from "@/lib/Redis/cacheKeys";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
@@ -41,6 +43,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Validate first, so a rejected invoice never costs credits.
+    const body = await req.json();
+    const { status, ...payload } = body;
+    const validated = invoiceSchema.parse(payload);
+
+    const ownsClient =
+      isValidObjectId(validated.clientId) &&
+      (await Client.exists({ _id: validated.clientId, user: userId }));
+    if (!ownsClient)
+      return NextResponse.json({ error: "Client not found" }, { status: 404 });
+
     const { success, remaining } = await deductCredits(userId, "INVOICE");
     if (!success) {
       logger.warn("Insufficient credits to create an invoice");
@@ -49,10 +62,6 @@ export async function POST(req: NextRequest) {
         { status: 402 },
       );
     }
-
-    const body = await req.json();
-    const { status, ...payload } = body;
-    const validated = invoiceSchema.parse(payload);
 
     const paymentDetailsSnapshot = {
       preferredMethod: p5.preferredMethod ?? "upi",
@@ -87,6 +96,9 @@ export async function POST(req: NextRequest) {
       recurringPeriod: validated.recurringPeriod,
       status: status ?? "Draft",
       paymentDetails: paymentDetailsSnapshot, // ✅ snapshot
+    }).catch(async (error) => {
+      await refundCredits(userId, "INVOICE");
+      throw error;
     });
 
     await Promise.all([
@@ -102,7 +114,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: error.flatten() }, { status: 400 });
     }
     return NextResponse.json(
-      { error: error?.message ?? "Failed to create invoice" },
+      { error: "Failed to create invoice" },
       { status: 500 },
     );
   }

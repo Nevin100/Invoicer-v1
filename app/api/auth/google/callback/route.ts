@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import connectDB from "@/lib/database/db_connection";
 import User from "@/lib/models/User.model";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
+import { safeEqual } from "@/lib/helpers/safeEqual";
 import logger from "@/lib/logger";
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -20,6 +21,11 @@ export async function GET(req: NextRequest) {
   if (error || !code) {
     logger.warn("Google OAuth request failed");
     return NextResponse.redirect(new URL("/login?error=google_denied", req.url));
+  }
+
+  if (!safeEqual(searchParams.get("state"), req.cookies.get("oauth_state")?.value)) {
+    logger.warn("Google OAuth state mismatch");
+    return NextResponse.redirect(new URL("/login?error=google_failed", req.url));
   }
 
   try {
@@ -45,12 +51,15 @@ export async function GET(req: NextRequest) {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
     const googleUser = await userRes.json();
+    if (!userRes.ok || !googleUser.email || !googleUser.verified_email) {
+      throw new Error("Google account has no verified email");
+    }
 
     await connectDB();
     let user = await User.findOne({ email: googleUser.email });
     if (!user) {
       user = await User.create({
-        username: googleUser.name?.replace(/\s+/g, "").toLowerCase(),
+        username: (googleUser.name || googleUser.email.split("@")[0]).replace(/\s+/g, "").toLowerCase(),
         email: googleUser.email,
         password: null,
         avatar: googleUser.picture,
@@ -71,6 +80,7 @@ export async function GET(req: NextRequest) {
       maxAge: 60 * 60 * 24,
       path: "/",
     });
+    response.cookies.set("oauth_state", "", { maxAge: 0, path: "/api/auth/google" });
 
     return response;
   } catch (err) {

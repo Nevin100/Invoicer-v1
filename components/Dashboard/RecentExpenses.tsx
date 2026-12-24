@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 import { History, Calendar, ArrowRight, Loader2, PackageOpen } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { formatMoney } from "@/lib/helpers/formatMoney";
+
+const VISIBLE_EXPENSES = 5;
 
 const RecentExpenses = () => {
   const [expenses, setExpenses] = useState<{ category: string; amount: string; date: string; icon: string }[]>([]);
@@ -52,7 +55,7 @@ const RecentExpenses = () => {
     <div className="h-full bg-white p-6 md:p-8 rounded-[2.5rem] border border-slate-50 transition-all hover:shadow-[0_20px_50px_rgba(0,0,0,0.02)]">
 
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-slate-900 text-white rounded-2xl shadow-lg shadow-slate-200">
             <History size={18} />
@@ -62,10 +65,12 @@ const RecentExpenses = () => {
             <h3 className="text-xl font-black text-slate-900 tracking-tight mt-1">Recent Spends</h3>
           </div>
         </div>
-        <Link href="/expenses">
-          <button className="p-2 hover:bg-slate-50 rounded-full transition-colors group">
-            <ArrowRight size={18} className="text-slate-300 group-hover:text-indigo-600" />
-          </button>
+        <Link
+          href="/expenses"
+          aria-label="View all expenses"
+          className="p-2 bg-slate-50 hover:bg-indigo-600 hover:text-white rounded-full transition-all"
+        >
+          <ArrowRight size={16} />
         </Link>
       </div>
 
@@ -89,8 +94,8 @@ const RecentExpenses = () => {
           </Link>
         </div>
       ) : (
-        <div className="space-y-1 max-h-[320px] overflow-y-auto pr-2 custom-scrollbar">
-          {expenses.map((expense, index) => {
+        <div className="space-y-1">
+          {expenses.slice(0, VISIBLE_EXPENSES).map((expense, index) => {
             return (
               <motion.div
                 initial={{ opacity: 0, y: 5 }}
@@ -108,13 +113,13 @@ const RecentExpenses = () => {
                     </p>
                     <div className="flex items-center gap-1.5 text-slate-400">
                       <Calendar size={10} strokeWidth={3} />
-                      <span className="text-[10px] font-bold uppercase tracking-widest">{expense.date}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest">{expense.date.split(",")[0]}</span>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-black text-slate-900 tracking-tighter italic">
-                    ₹{expense.amount}
+                    {formatMoney(expense.amount)}
                   </p>
                 </div>
               </motion.div>

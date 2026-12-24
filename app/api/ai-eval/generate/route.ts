@@ -21,8 +21,6 @@ import Expense from "@/lib/models/Expenses.model";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
 import logger from "@/lib/logger";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
 const VALID_TYPES = ["expense", "invoice", "client", "complete"] as const;
 type ReportType = (typeof VALID_TYPES)[number];
 
@@ -58,13 +56,17 @@ export async function POST(req: NextRequest) {
     // 5. Fetch all user data in parallel
     const [profile, invoices, clients, expenses] = await Promise.all([
       Profile.findOne({ user: userId }).lean(),
-      Invoice.find({ userId, date: { $gte: ninetyDaysAgo } }).lean(),
-      Client.find({ userId }).lean(),
-      Expense.find({ userId, date: { $gte: ninetyDaysAgo } }).lean(),
+      Invoice.find({ user: userId, issueDate: { $gte: ninetyDaysAgo } })
+        .populate("client", "clientName")
+        .lean(),
+      Client.find({ user: userId }).lean(),
+      Expense.find({ user: userId, date: { $gte: ninetyDaysAgo } }).lean(),
     ]);
 
-    if (!profile)
+    if (!profile) {
+      await refundCredits(userId, creditKey);
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    }
 
     // 6. Tavily market search (Redis cached 6hrs)
     const industry = (profile as any).page2?.industry || "IT services";
@@ -87,7 +89,7 @@ export async function POST(req: NextRequest) {
     });
 
     // 8. Groq call — response_format enforces valid JSON
-    const completion = await groq.chat.completions.create({
+    const completion = await new Groq({ apiKey: process.env.GROQ_API_KEY }).chat.completions.create({
       model: "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: EVAL_SYSTEM_PROMPT },

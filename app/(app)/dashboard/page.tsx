@@ -12,10 +12,13 @@ import ExpensesChart from "@/components/Dashboard/ExpensesChart";
 import FinancialMetrics from "@/components/Dashboard/FinancialMetrics";
 
 const Dashboard = () => {
-  const [isLoading, setIsLoading] = useState(true);
+  // Set after mount: this page is prerendered, so a build-time date would be stale
+  const [today, setToday] = useState("");
 
   useEffect(() => {
-    setTimeout(() => setIsLoading(false), 1000);
+    setToday(
+      new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+    );
   }, []);
 
   const containerVariants = {
@@ -33,9 +36,10 @@ const Dashboard = () => {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      // Fixed: bg color clean kiya aur padding optimize ki
-      className="min-h-screen bg-[#F8F9FA] p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto overflow-x-hidden"
+      // -m-4 covers the app shell's own padding, so no second background shows around the page
+      className="-m-4 min-h-full bg-[#F8F9FA] p-4 md:p-6 lg:p-8 overflow-x-hidden"
     >
+      <div className="max-w-[1600px] mx-auto">
       {/* --- HEADER SECTION --- */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
         <div className="space-y-1">
@@ -52,7 +56,7 @@ const Dashboard = () => {
         
         <div className="flex items-center gap-3 bg-white border border-slate-200 p-2 px-4 rounded-xl shadow-sm self-start">
           <CalendarDays size={16} className="text-slate-400" />
-          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Feb 2026 - Mar 2026</span>
+          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">{today}</span>
         </div>
       </div>
 
@@ -100,6 +104,7 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
+      </div>
       </div>
     </motion.div>
   );

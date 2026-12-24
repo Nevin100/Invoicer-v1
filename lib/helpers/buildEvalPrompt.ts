@@ -15,6 +15,11 @@ interface BuildPromptParams {
   marketContext: TavilyResult;
 }
 
+function invoiceTitle(inv: any): string {
+  const items = (inv.items ?? []).map((item: any) => item.name).join(', ');
+  return `#${inv.invoiceNumber}${items ? ` ${items}` : ''}`;
+}
+
 export function buildEvalPrompt({
   reportType,
   profile,
@@ -45,12 +50,11 @@ export function buildEvalPrompt({
   if (['invoice', 'complete'].includes(reportType)) {
     sections.push(`\nINVOICES (last 90 days, ${invoices.length} total):\n${JSON.stringify(
       invoices.map(inv => ({
-        title:    inv.invoiceTitle,
+        title:    invoiceTitle(inv),
         amount:   inv.totalAmount,
         status:   inv.status,
-        clientId: inv.clientId?.toString(),
-        client:   inv.clientName,
-        date:     inv.date,
+        client:   inv.client?.clientName,
+        date:     inv.issueDate,
       })), null, 2
     )}`);
   }
@@ -59,10 +63,10 @@ export function buildEvalPrompt({
   if (['client', 'complete'].includes(reportType)) {
     const clientsWithInvoices = clients.map(c => {
       const clientInvoices = invoices.filter(
-        inv => inv.clientId?.toString() === c._id?.toString()
+        inv => inv.client?._id?.toString() === c._id?.toString()
       );
       const totalBilled   = clientInvoices.reduce((s, inv) => s + (inv.totalAmount ?? 0), 0);
-      const paidInvoices  = clientInvoices.filter(inv => inv.status === 'paid');
+      const paidInvoices  = clientInvoices.filter(inv => inv.status === 'Paid');
       const paymentRate   = clientInvoices.length
         ? Math.round((paidInvoices.length / clientInvoices.length) * 100)
         : 0;
@@ -79,10 +83,10 @@ export function buildEvalPrompt({
           ? Math.round(totalBilled / clientInvoices.length)
           : 0,
         recentInvoices:    clientInvoices.slice(0, 5).map(inv => ({
-          title:  inv.invoiceTitle,
+          title:  invoiceTitle(inv),
           amount: inv.totalAmount,
           status: inv.status,
-          date:   inv.date,
+          date:   inv.issueDate,
         })),
       };
     });

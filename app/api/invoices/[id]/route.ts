@@ -7,6 +7,7 @@ import { getUserId } from "@/lib/helpers/getUserId";
 import { cache } from "@/lib/Redis/cache";
 import { CacheKeys } from "@/lib/Redis/cacheKeys";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
+import { invoiceUpdateSchema } from "@/utils/validations";
 import logger from "@/lib/logger";
 
 export async function GET(
@@ -57,13 +58,14 @@ export async function PATCH(
     const rl = await withRateLimit(req, userId, "general");
     if (rl) return rl;
 
-    const body = await req.json();
-
-    const allowedFields: Record<string, unknown> = {};
-    if (body.logo !== undefined) allowedFields.logo = body.logo;
-    if (body.accentColor !== undefined) allowedFields.accentColor = body.accentColor;
-    if (body.status !== undefined) allowedFields.status = body.status;
-    if (body.paidAt !== undefined) allowedFields.paidAt = body.paidAt;
+    // Unknown keys are dropped by the schema, so only these fields can change.
+    const parsed = invoiceUpdateSchema.safeParse(await req.json());
+    if (!parsed.success)
+      return NextResponse.json(
+        { error: parsed.error.errors[0]?.message ?? "Invalid update" },
+        { status: 400 },
+      );
+    const allowedFields = parsed.data;
 
     const invoice = await Invoice.findOneAndUpdate(
       { _id: id, user: userId },
@@ -77,6 +79,7 @@ export async function PATCH(
     await Promise.all([
       cache.del(CacheKeys.invoices(userId)),
       cache.del(CacheKeys.invoice(userId, id)),
+      cache.del(CacheKeys.analytics(userId)),
     ]);
 
     logger.info("Invoice updated", { invoiceId: id, userId, fields: Object.keys(allowedFields) });

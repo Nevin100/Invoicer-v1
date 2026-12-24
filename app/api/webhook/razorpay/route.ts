@@ -4,13 +4,13 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import connectDB from "@/lib/database/db_connection";
 import Invoice from "@/lib/models/Invoice.model";
-import User from "@/lib/models/User.model";
+import { activatePro } from "@/lib/payments/activatePro";
+import { escapeHtml } from "@/lib/helpers/escapeHtml";
+import { safeEqual } from "@/lib/helpers/safeEqual";
 import { cache } from "@/lib/Redis/cache";
 import { CacheKeys } from "@/lib/Redis/cacheKeys";
 import { Resend } from "resend";
 import logger from "@/lib/logger";
-
-const resend = new Resend(process.env.RESEND_API_KEY!);
 
 export async function POST(req: NextRequest) {
   logger.info("Razorpay webhook hit");
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     .update(rawBody)
     .digest("hex");
 
-  if (signature !== expectedSig) {
+  if (!safeEqual(signature, expectedSig)) {
     logger.warn("Invalid Razorpay webhook signature");
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
@@ -38,26 +38,20 @@ export async function POST(req: NextRequest) {
     try {
       const notes = event.payload?.order?.entity?.notes;
       const userId = notes?.userId;
+      const orderId = event.payload?.order?.entity?.id;
       const paymentId = event.payload?.payment?.entity?.id;
 
-      if (!userId) {
-        logger.warn("order.paid webhook missing userId in notes");
+      if (!userId || !orderId) {
+        logger.warn("order.paid webhook missing userId or order id");
         return NextResponse.json({ ok: true });
       }
 
-      await User.findByIdAndUpdate(userId, {
-        plan: "pro",
-        credits: 1500,
-        planActivatedAt: new Date(),
-        planExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        lastPaymentId: paymentId,
-      });
-
-      await cache.del(`user:${userId}`);
-
-      logger.info("Pro plan activated via webhook", { userId, paymentId });
+      const activated = await activatePro(userId, orderId, paymentId);
+      logger.info("order.paid webhook handled", { userId, paymentId, activated });
     } catch (error) {
       logger.error("order.paid processing failed", { error });
+      // A non-2xx answer makes Razorpay retry, so a paid order is not lost.
+      return NextResponse.json({ error: "Processing failed" }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
@@ -130,7 +124,7 @@ export async function POST(req: NextRequest) {
       // ✅ Email — User (payment received)
       const userEmail = invoice.user?.email;
       if (userEmail) {
-        await resend.emails.send({
+        await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: "Invoicer <invoices@nevinbali.me>",
           to: userEmail,
           subject: `✅ Payment Received — Invoice #${invoice.invoiceNumber}`,
@@ -143,11 +137,11 @@ export async function POST(req: NextRequest) {
   <tr><td style="background:#059669;height:4px;font-size:0">&nbsp;</td></tr>
   <tr><td style="padding:40px 48px;text-align:center">
     <div style="font-size:22px;font-weight:800;color:#0f0f0f;margin-bottom:8px">Payment Received!</div>
-    <div style="font-size:14px;color:#666;margin-bottom:32px">Invoice #${invoice.invoiceNumber} has been paid.</div>
+    <div style="font-size:14px;color:#666;margin-bottom:32px">Invoice #${escapeHtml(invoice.invoiceNumber)} has been paid.</div>
     <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:12px;overflow:hidden;margin-bottom:24px">
       <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0">
         <span style="font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px">Client</span><br/>
-        <span style="font-size:14px;font-weight:700;color:#0f0f0f">${invoice.client?.clientName || "Client"}</span>
+        <span style="font-size:14px;font-weight:700;color:#0f0f0f">${escapeHtml(invoice.client?.clientName || "Client")}</span>
       </td></tr>
       <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0">
         <span style="font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px">Amount</span><br/>
@@ -173,7 +167,7 @@ export async function POST(req: NextRequest) {
       // ✅ Email — Client (receipt)
       const clientEmail = invoice.client?.email;
       if (clientEmail) {
-        await resend.emails.send({
+        await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: "Invoicer <invoices@nevinbali.me>",
           to: clientEmail,
           subject: `Payment Confirmed — Invoice #${invoice.invoiceNumber}`,
@@ -190,7 +184,7 @@ export async function POST(req: NextRequest) {
     <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:12px;overflow:hidden;margin-bottom:24px">
       <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0">
         <span style="font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px">Invoice</span><br/>
-        <span style="font-size:14px;font-weight:700;color:#0f0f0f">#${invoice.invoiceNumber}</span>
+        <span style="font-size:14px;font-weight:700;color:#0f0f0f">#${escapeHtml(invoice.invoiceNumber)}</span>
       </td></tr>
       <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0">
         <span style="font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px">Amount Paid</span><br/>
