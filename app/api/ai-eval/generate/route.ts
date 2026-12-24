@@ -21,8 +21,6 @@ import Expense from "@/lib/models/Expenses.model";
 import { withRateLimit } from "@/lib/Redis/withRateLimit";
 import logger from "@/lib/logger";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
 const VALID_TYPES = ["expense", "invoice", "client", "complete"] as const;
 type ReportType = (typeof VALID_TYPES)[number];
 
@@ -91,7 +89,7 @@ export async function POST(req: NextRequest) {
     });
 
     // 8. Groq call — response_format enforces valid JSON
-    const completion = await groq.chat.completions.create({
+    const completion = await new Groq({ apiKey: process.env.GROQ_API_KEY }).chat.completions.create({
       model: "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: EVAL_SYSTEM_PROMPT },

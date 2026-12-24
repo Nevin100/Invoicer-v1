@@ -12,8 +12,6 @@ import { CacheKeys } from "@/lib/Redis/cacheKeys";
 import { Resend } from "resend";
 import logger from "@/lib/logger";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
-
 export async function POST(req: NextRequest) {
   logger.info("Razorpay webhook hit");
 
@@ -126,7 +124,7 @@ export async function POST(req: NextRequest) {
       // ✅ Email — User (payment received)
       const userEmail = invoice.user?.email;
       if (userEmail) {
-        await resend.emails.send({
+        await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: "Invoicer <invoices@nevinbali.me>",
           to: userEmail,
           subject: `✅ Payment Received — Invoice #${invoice.invoiceNumber}`,
@@ -169,7 +167,7 @@ export async function POST(req: NextRequest) {
       // ✅ Email — Client (receipt)
       const clientEmail = invoice.client?.email;
       if (clientEmail) {
-        await resend.emails.send({
+        await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: "Invoicer <invoices@nevinbali.me>",
           to: clientEmail,
           subject: `Payment Confirmed — Invoice #${invoice.invoiceNumber}`,

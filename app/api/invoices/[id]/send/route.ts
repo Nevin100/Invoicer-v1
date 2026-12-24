@@ -11,8 +11,6 @@ import { withRateLimit } from "@/lib/Redis/withRateLimit";
 import { Resend } from "resend";
 import logger from "@/lib/logger";
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
-
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -84,7 +82,7 @@ export async function POST(
       } : null,
     });
 
-    const { error: resendError } = await resend.emails.send({
+    const { error: resendError } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from:    `${businessName} <invoices@nevinbali.me>`,
       to:      invoice.client.email,
       subject: `Invoice #${invoice.invoiceNumber} — ₹${invoice.totalAmount.toLocaleString("en-IN")} due ${new Date(invoice.dueDate).toLocaleDateString("en-IN")}`,
