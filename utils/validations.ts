@@ -4,15 +4,29 @@ import { z } from "zod";
 
 //Signup Schema Validation : 
 export const signupSchema = z.object({
-  username: z.string().min(3, "Username must be at least 5 characters"),
+  username: z.string().trim().min(3, "Name must be at least 3 characters").max(80, "Name is too long"),
   email: z.string().email("Invalid email format"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password must be at most 72 characters"),
 });
 
 //Login Schema Validation : 
 export const loginSchema = z.object({
   email: z.string().email("Invalid email format"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+//Contact form Schema Validation :
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80, "Name is too long"),
+  email: z.string().trim().email("Enter a valid email address").max(200),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Message must be at least 10 characters")
+    .max(3000, "Message must be under 3000 characters"),
 });
 
 //client Schema Validation : 
@@ -103,6 +117,19 @@ export const invoiceSchema = z.object({
   recurringPeriod: z
     .enum(["Monthly", "Weekly", "Quarterly", "Yearly"])
     .default("Monthly"),
+});
+
+//Invoice update (branding + status) Validation :
+export const invoiceUpdateSchema = z.object({
+  logo: z
+    .string()
+    .max(3_000_000, "Logo must be under 2MB")
+    .regex(/^(data:image\/[a-z0-9.+-]+;base64,|https:\/\/)/i, "Logo must be an image")
+    .nullable()
+    .optional(),
+  accentColor: z.string().regex(/^#[0-9a-f]{6}$/i, "Invalid accent color").optional(),
+  status: z.enum(["Draft", "Sent", "Paid", "Overdue"]).optional(),
+  paidAt: z.coerce.date().optional(),
 });
 
 export type InvoiceInput = z.input<typeof invoiceSchema>;

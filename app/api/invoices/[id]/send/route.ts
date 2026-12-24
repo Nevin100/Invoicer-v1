@@ -41,8 +41,10 @@ export async function POST(
       return NextResponse.json({ error: "Client has no email address" }, { status: 400 });
 
     const body = await req.json().catch(() => ({}));
-    const businessName  = body.businessName  || "Your Business";
-    const businessEmail = body.businessEmail || process.env.RESEND_FROM_EMAIL || "";
+    // Goes into the From header: drop characters that could change the address.
+    const businessName =
+      String(body.businessName || "").replace(/[<>"@,;:\\\r\n]/g, "").trim().slice(0, 80) ||
+      "Your Business";
 
     // ✅ No Razorpay — user ke payment details se UPI QR banao
     const pd = invoice.paymentDetails;

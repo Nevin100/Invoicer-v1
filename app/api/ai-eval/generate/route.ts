@@ -58,13 +58,17 @@ export async function POST(req: NextRequest) {
     // 5. Fetch all user data in parallel
     const [profile, invoices, clients, expenses] = await Promise.all([
       Profile.findOne({ user: userId }).lean(),
-      Invoice.find({ userId, date: { $gte: ninetyDaysAgo } }).lean(),
-      Client.find({ userId }).lean(),
-      Expense.find({ userId, date: { $gte: ninetyDaysAgo } }).lean(),
+      Invoice.find({ user: userId, issueDate: { $gte: ninetyDaysAgo } })
+        .populate("client", "clientName")
+        .lean(),
+      Client.find({ user: userId }).lean(),
+      Expense.find({ user: userId, date: { $gte: ninetyDaysAgo } }).lean(),
     ]);
 
-    if (!profile)
+    if (!profile) {
+      await refundCredits(userId, creditKey);
       return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    }
 
     // 6. Tavily market search (Redis cached 6hrs)
     const industry = (profile as any).page2?.industry || "IT services";

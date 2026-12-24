@@ -33,6 +33,13 @@ const UserSchema = new mongoose.Schema({
     type: Date,
     default: null,  
   },
+  planActivatedAt: { type: Date, default: null },
+  lastPaymentId: { type: String, default: null },
+  lastOrderId: { type: String, default: null },
+  // Razorpay orders already turned into credits, so none is applied twice.
+  processedOrderIds: { type: [String], default: [] },
+  usedFreeCoupon: { type: Boolean, default: false },
+  freeCouponCode: { type: String, default: null },
 }, { timestamps: true });
 
 const User = mongoose.models.User || mongoose.model("User", UserSchema);

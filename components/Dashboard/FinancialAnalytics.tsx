@@ -138,15 +138,15 @@ const FinancialAnalytics = () => {
   }
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md">
+    <div className="h-full bg-white p-6 rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all hover:shadow-md">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+      <div className="flex flex-col 2xl:flex-row justify-between items-start 2xl:items-center mb-8 gap-4">
         <div>
           <h2 className="text-xl font-bold text-gray-800">Financial Overview</h2>
           <p className="text-sm text-gray-500">Yearly growth and spending analysis</p>
         </div>
 
-        <div className="flex flex-wrap gap-3 w-full md:w-auto items-center">
+        <div className="flex flex-wrap gap-3 w-full 2xl:w-auto items-center">
           {/* Year Filter Buttons */}
           <div className="flex gap-2 bg-gray-50 p-1 rounded-xl border border-gray-100">
             {YEARS.map(year => (
@@ -178,7 +178,7 @@ const FinancialAnalytics = () => {
 
       <div className="h-[300px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="colorClients" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#172B4D" stopOpacity={0.15} />
@@ -192,9 +192,9 @@ const FinancialAnalytics = () => {
             <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f0f0f0" />
             <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#9CA3AF", fontSize: 12 }} dy={10} />
             
-            <YAxis yAxisId="expenses" axisLine={false} tickLine={false} tick={{ fill: "#9CA3AF", fontSize: 12 }} />
+            <YAxis yAxisId="expenses" width={48} tickFormatter={(v: number) => (v >= 1000 ? `${v / 1000}k` : `${v}`)} axisLine={false} tickLine={false} tick={{ fill: "#9CA3AF", fontSize: 12 }} />
             
-            <YAxis yAxisId="clients" orientation="right" axisLine={false} tickLine={false} tick={{ fill: "#9CA3AF", fontSize: 12 }} />
+            <YAxis yAxisId="clients" width={32} allowDecimals={false} orientation="right" axisLine={false} tickLine={false} tick={{ fill: "#9CA3AF", fontSize: 12 }} />
 
             <Tooltip content={<CustomTooltip />} />
 

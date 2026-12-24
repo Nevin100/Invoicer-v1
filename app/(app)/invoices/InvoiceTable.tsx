@@ -105,7 +105,7 @@ const InvoiceTable: React.FC<InvoiceTableProps> = ({
       {/* ── MOBILE ── */}
       <div className="space-y-4 sm:hidden p-4">
         {invoices.map((invoice) => (
-          <div key={invoice.invoiceNo} className="border border-slate-100 rounded-[2rem] p-6 bg-white shadow-sm hover:shadow-md transition-all">
+          <div key={invoice.id} className="border border-slate-100 rounded-[2rem] p-6 bg-white shadow-sm hover:shadow-md transition-all">
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center text-white font-black text-xs uppercase">
@@ -116,7 +116,7 @@ const InvoiceTable: React.FC<InvoiceTableProps> = ({
                   <p className="text-[10px] font-bold text-slate-400 tracking-tight">{invoice.invoiceNo}</p>
                 </div>
               </div>
-              <input type="checkbox" checked={selectedInvoices.includes(invoice.invoiceNo)} onChange={() => handleCheckboxChange(invoice.invoiceNo)}
+              <input type="checkbox" checked={selectedInvoices.includes(invoice.id)} onChange={() => handleCheckboxChange(invoice.id)}
                 className="w-5 h-5 rounded-lg border-slate-200 text-indigo-600 accent-indigo-600" />
             </div>
 
@@ -168,9 +168,9 @@ const InvoiceTable: React.FC<InvoiceTableProps> = ({
           </thead>
           <tbody className="divide-y divide-slate-50">
             {invoices.map((invoice) => (
-              <tr key={invoice.invoiceNo} className="group hover:bg-indigo-50/20 transition-all duration-200">
+              <tr key={invoice.id} className="group hover:bg-indigo-50/20 transition-all duration-200">
                 <td className="py-5 px-6">
-                  <input type="checkbox" checked={selectedInvoices.includes(invoice.invoiceNo)} onChange={() => handleCheckboxChange(invoice.invoiceNo)}
+                  <input type="checkbox" checked={selectedInvoices.includes(invoice.id)} onChange={() => handleCheckboxChange(invoice.id)}
                     className="w-5 h-5 rounded-lg border-slate-200 text-indigo-600 accent-indigo-600" />
                 </td>
 

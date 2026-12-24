@@ -16,6 +16,11 @@ type ClientStatsResponse = {
   totalClients: number;
 };
 
+const formatDay = (day?: string) =>
+  day
+    ? new Date(day).toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "UTC" })
+    : "";
+
 const NewCustomer = () => {
   const [data, setData] = useState<ChartPoint[]>([]);
   const [total, setTotal] = useState(0);
@@ -108,9 +113,9 @@ const NewCustomer = () => {
             </div>
             
             <div className="flex items-center justify-between mt-3 text-[9px] font-black text-slate-400 uppercase tracking-widest px-1">
-              <span>{data[0]?.name}</span>
+              <span>{formatDay(data[0]?.name)}</span>
               <span className="h-[1px] flex-1 mx-3 bg-slate-100" />
-              <span>{data[data.length - 1]?.name}</span>
+              <span>{formatDay(data[data.length - 1]?.name)}</span>
             </div>
           </>
         ) : (

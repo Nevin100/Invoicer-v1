@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { FiArrowUpRight } from "react-icons/fi";
 
 export default function Hero() {
@@ -30,9 +31,11 @@ export default function Hero() {
                     key={i}
                     className="w-6 h-6 rounded-full border-2 border-white bg-slate-200 overflow-hidden"
                   >
-                    <img
+                    <Image
                       src={`https://i.pravatar.cc/100?img=${i + 10}`}
-                      alt="user"
+                      alt=""
+                      width={24}
+                      height={24}
                     />
                   </div>
                 ))}
@@ -59,12 +62,10 @@ export default function Hero() {
             </p>
 
             <div className="mt-12 flex flex-col sm:flex-row items-center gap-6">
-              <button className="w-full sm:w-auto group bg-indigo-600 text-white px-10 py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 hover:bg-indigo-700 transition-all shadow-[0_20px_40px_rgba(79,70,229,0.25)] active:scale-95 cursor-pointer">
-                <Link href="/signup" className="flex items-center gap-3">
-                  Get Started
-                </Link>
+              <Link href="/signup" className="w-full sm:w-auto group bg-indigo-600 text-white px-10 py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 hover:bg-indigo-700 transition-all shadow-[0_20px_40px_rgba(79,70,229,0.25)] active:scale-95 cursor-pointer">
+                Get Started
                 <FiArrowUpRight className="text-xl group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </button>
+              </Link>
             </div>
           </motion.div>
 
@@ -96,9 +97,13 @@ export default function Hero() {
               {/* Main Image Frame */}
               <div className="relative rounded-[3rem] overflow-hidden bg-gradient-to-br from-indigo-100 to-white p-4 shadow-[0_50px_100px_rgba(0,0,0,0.1)] group">
                 <div className="absolute inset-0 bg-white/40 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                <img
+                <Image
                   src="/girl.jpg"
-                  alt="Invoicer Lifestyle"
+                  alt="Freelancer using Invoicer to manage payments"
+                  width={416}
+                  height={563}
+                  preload
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="w-full h-auto object-cover rounded-[2.2rem] shadow-inner transition-transform duration-[2s] group-hover:scale-105"
                 />
 

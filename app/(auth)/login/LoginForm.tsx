@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Eye, EyeOff, ShieldCheck, Lock, Mail } from "lucide-react";
@@ -21,6 +21,13 @@ export default function LoginPage() {
   const router = useRouter();
   const dispatch = useDispatch();
 
+  // The Google sign-in routes send failures back as /login?error=...
+  useEffect(() => {
+    const error = new URLSearchParams(window.location.search).get("error");
+    if (error === "google_denied") setEmailError("Google sign-in was cancelled.");
+    else if (error) setEmailError("Google sign-in failed. Please try again.");
+  }, []);
+
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,8 +36,8 @@ export default function LoginPage() {
       setEmailError("Enter a valid professional email");
       return;
     }
-    if (password.length < 8) {
-      setPasswordError("Security key must be at least 8 characters");
+    if (password.length < 6) {
+      setPasswordError("Security key must be at least 6 characters");
       return;
     }
 
@@ -44,7 +51,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message || "Access Denied");
+      if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Invalid credentials");
 
       dispatch(
         loginSuccess({
@@ -58,7 +65,7 @@ export default function LoginPage() {
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
-      setEmailError("Invalid credentials. Please verify your access.");
+      setEmailError(error instanceof Error ? error.message : "Something went wrong. Try again.");
     } finally {
       setLoading(false);
     }
@@ -217,6 +224,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={togglePasswordVisibility}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

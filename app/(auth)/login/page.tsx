@@ -1,5 +1,10 @@
-import React from 'react'
-import LoginForm from './LoginForm'
+import LoginForm from "./LoginForm";
+import { pageMetadata } from "@/lib/site";
+
+const description =
+  "Log in to Invoicer to manage your invoices, clients, expenses and AI business reports.";
+
+export const metadata = pageMetadata("Log in", description, "/login");
 
 const Login = () => {
   return (

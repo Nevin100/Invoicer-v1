@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import {
   FiUsers,
@@ -56,9 +57,9 @@ export default function Features() {
               </p>
             </div>
             <div className="mt-auto px-10">
-              <img
-                src="/unified-directory.jpg"
-                alt="Unified Dashboard"
+              <Image
+                src="/unified-directory.jpg" width={1280} height={566} sizes="(max-width: 768px) 100vw, 66vw"
+                alt="Invoicer dashboard showing revenue and growth metrics"
                 className="rounded-t-[2rem] border-t border-x border-slate-100 shadow-2xl w-full object-cover transition-transform duration-700 group-hover:translate-y-2"
               />
             </div>
@@ -80,9 +81,9 @@ export default function Features() {
               intake flow.
             </p>
             <div className="mt-10 relative">
-              <img
-                src="/onboarding-ui.jpg"
-                alt="Onboarding"
+              <Image
+                src="/onboarding-ui.jpg" width={1280} height={516} sizes="(max-width: 768px) 100vw, 66vw"
+                alt="Client onboarding form in Invoicer"
                 className="w-full rounded-2xl shadow-2xl transition-all duration-500 group-hover:scale-110 group-hover:rotate-2"
               />
             </div>
@@ -104,9 +105,9 @@ export default function Features() {
               audit-ready.
             </p>
             <div className="mt-8 bg-slate-50 rounded-2xl p-4 border border-slate-100 group-hover:bg-rose-50/30 transition-colors">
-              <img
-                src="/expense-dir.jpg"
-                alt="Expense Directory"
+              <Image
+                src="/expense-dir.jpg" width={1280} height={493} sizes="(max-width: 768px) 100vw, 66vw"
+                alt="Expense directory with categorized business expenses"
                 className="w-full rounded-lg"
               />
             </div>
@@ -143,9 +144,9 @@ export default function Features() {
                   {/* Decorative Glow behind image */}
                   <div className="absolute -inset-4 bg-indigo-500/20 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
-                  <img
-                    src="/invoice-lists.jpg"
-                    alt="Invoices"
+                  <Image
+                    src="/invoice-lists.jpg" width={1280} height={502} sizes="(max-width: 768px) 100vw, 66vw"
+                    alt="Invoice list with payment status in Invoicer"
                     className="relative z-10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 w-full object-cover transform md:rotate-2 group-hover:rotate-0 transition-transform duration-700"
                   />
                 </div>
@@ -173,9 +174,9 @@ export default function Features() {
               Comprehensive profiles including transaction histories, contact
               data etc.
             </p>
-            <img
-              src="/client-db.jpg"
-              alt="Client DB"
+            <Image
+              src="/client-db.jpg" width={1280} height={508} sizes="(max-width: 768px) 100vw, 66vw"
+              alt="Client database with contact details in Invoicer"
               className="rounded-2xl border border-slate-100 shadow-lg group-hover:translate-y-[-10px] transition-transform duration-500"
             />
           </motion.div>
@@ -200,9 +201,9 @@ export default function Features() {
                 instantly and manage your expenses.
               </p>
               <div className="mt-auto">
-                <img
-                  src="/log-expense-ui.jpg"
-                  alt="Log Expense"
+                <Image
+                  src="/log-expense-ui.jpg" width={1280} height={524} sizes="(max-width: 768px) 100vw, 66vw"
+                  alt="Form for logging a business expense"
                   className="rounded-xl shadow-xl border border-slate-200 transition-all duration-500 group-hover:translate-x-4"
                 />
               </div>
@@ -328,9 +329,9 @@ export default function Features() {
                         <div className="flex-1 mx-2 h-3 bg-white/10 rounded-full" />
                       </div>
                       <div className="aspect-[16/10] overflow-hidden">
-                        <img
+                        <Image
                           src={src}
-                          alt={label}
+                          alt={`${label} screen in Invoicer`} width={1280} height={602} sizes="(max-width: 768px) 33vw, 20vw"
                           className="w-full h-full object-contain object-top opacity-80 group-hover/img:opacity-100 group-hover/img:scale-105 transition-all duration-500"
                         />
                       </div>
@@ -755,6 +756,7 @@ export default function Features() {
           />
           <button
             onClick={() => setLightbox(null)}
+            aria-label="Close preview"
             className="absolute top-6 right-6 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors text-lg font-black"
           >
             ✕
